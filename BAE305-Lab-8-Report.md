@@ -38,8 +38,38 @@ In this section, the Arduino sketch from the previous lab was modified to implem
 A PID instance was created before the setup function using pointers to the measurement, output, and setpoint variables. Inside the setup function, the PID controller was initialized and set to automatic mode. In the loop function, the distance was measured using the ultrasonic sensor and the PID Compute function was called to generate an output value. The setpoint, measured distance, and output were printed to the serial monitor to verify correct operation.
 
 The provided robot code from the previous lab was used as the starting point for this experiment.
+
 ```cpp
 // INSERT ORIGINAL ROBOT CODE HERE
+
+```
+
+
+---
+
+# Part 2 – Keep Your Distance
+
+In this section, the PID controller was implemented into the robot movement so that the robot could maintain a constant distance from an object. The PID output value was used to determine the motor speed and direction. The map() function was used to convert the PID output into motor speed values between −255 and 255.
+
+The proportional, integral, and derivative gains were adjusted during testing until the robot could maintain the desired distance with minimal oscillation.
+
+---
+
+# Part 3 – Wall Follower (Optional)
+
+In this section, the PID controller was modified so that the robot could maintain a constant distance from a wall while moving forward. The left and right motors were controlled independently so that the robot could correct its position while driving.
+
+The ultrasonic sensor was mounted on the side of the robot and the PID output was used to change the speed of each motor. The controller was tuned while the robot was on the bench and then tested while moving to verify that it could follow the wall.
+
+---
+
+# Results
+
+## Part 1 – PID Code Modifications
+
+The original robot control program was modified to include the PID_v2 library and variables for the setpoint, measurement, and output. Additional variables for Kp, Ki, and Kd were declared and a PID instance was created before the setup function. The PID controller was initialized in the setup function and the Compute() function was called inside the loop after measuring the distance.
+
+```cpp
 /* 
   Serial Controlled Robot WITH Obstacle Detection
   Motors stop automatically if object is closer than 10 cm
@@ -242,48 +272,6 @@ void stopMotors() // Stop both motors
   rightMotor(0); // Stop right motor
   leftMotor(0);  // Stop left motor
 }
-```
-
-
----
-
-# Part 2 – Keep Your Distance
-
-In this section, the PID controller was implemented into the robot movement so that the robot could maintain a constant distance from an object. The PID output value was used to determine the motor speed and direction. The map() function was used to convert the PID output into motor speed values between −255 and 255.
-
-The proportional, integral, and derivative gains were adjusted during testing until the robot could maintain the desired distance with minimal oscillation.
-
----
-
-# Part 3 – Wall Follower (Optional)
-
-In this section, the PID controller was modified so that the robot could maintain a constant distance from a wall while moving forward. The left and right motors were controlled independently so that the robot could correct its position while driving.
-
-The ultrasonic sensor was mounted on the side of the robot and the PID output was used to change the speed of each motor. The controller was tuned while the robot was on the bench and then tested while moving to verify that it could follow the wall.
-
----
-
-# Results
-
-## Part 1 – PID Code Modifications
-
-The original robot control program was modified to include the PID_v2 library and variables for the setpoint, measurement, and output. Additional variables for Kp, Ki, and Kd were declared and a PID instance was created before the setup function. The PID controller was initialized in the setup function and the Compute() function was called inside the loop after measuring the distance.
-
-```cpp
-// INSERT MODIFIED PID CODE HERE
-
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
 ```
 
 ---
