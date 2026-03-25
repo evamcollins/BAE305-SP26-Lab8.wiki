@@ -38,6 +38,23 @@ In this section, the Arduino sketch from the previous lab was modified to implem
 A PID instance was created before the setup function using pointers to the measurement, output, and setpoint variables. Inside the setup function, the PID controller was initialized and set to automatic mode. In the loop function, the distance was measured using the ultrasonic sensor and the PID Compute function was called to generate an output value. The setpoint, measured distance, and output were printed to the serial monitor to verify correct operation.
 
 The provided robot code from the previous lab was used as the starting point for this experiment.
+```cpp
+// INSERT ORIGINAL ROBOT CODE HERE
+
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+// ______________________________________________
+```
+
 
 ---
 
