@@ -37,12 +37,34 @@ In this section, the Arduino sketch from the previous lab was modified to implem
 
 A PID instance was created before the setup function using pointers to the measurement, output, and setpoint variables. Inside the setup function, the PID controller was initialized and set to automatic mode. In the loop function, the distance was measured using the ultrasonic sensor and the PID Compute function was called to generate an output value. The setpoint, measured distance, and output were printed to the serial monitor to verify correct operation.
 
+The provided robot code from the previous lab was used as the starting point for this experiment.
+
 ---
 
-## PID Code
+# Part 2 – Keep Your Distance
+
+In this section, the PID controller was implemented into the robot movement so that the robot could maintain a constant distance from an object. The PID output value was used to determine the motor speed and direction. The map() function was used to convert the PID output into motor speed values between −255 and 255.
+
+The proportional, integral, and derivative gains were adjusted during testing until the robot could maintain the desired distance with minimal oscillation.
+
+---
+
+# Part 3 – Wall Follower (Optional)
+
+In this section, the PID controller was modified so that the robot could maintain a constant distance from a wall while moving forward. The left and right motors were controlled independently so that the robot could correct its position while driving.
+
+The ultrasonic sensor was mounted on the side of the robot and the PID output was used to change the speed of each motor. The controller was tuned while the robot was on the bench and then tested while moving to verify that it could follow the wall.
+
+---
+
+# Results
+
+## Part 1 – PID Code Modifications
+
+The original robot control program was modified to include the PID_v2 library and variables for the setpoint, measurement, and output. Additional variables for Kp, Ki, and Kd were declared and a PID instance was created before the setup function. The PID controller was initialized in the setup function and the Compute() function was called inside the loop after measuring the distance.
 
 ```cpp
-// INSERT CODE WITH PID LIBRARY HERE
+// INSERT MODIFIED PID CODE HERE
 
 // ______________________________________________
 // ______________________________________________
@@ -60,20 +82,13 @@ A PID instance was created before the setup function using pointers to the measu
 
 ---
 
-# Part 2 – Keep Your Distance
+## Part 2 – Motor Control with PID Output
 
-In this section, the output of the PID controller was used to control the robot motors so that the robot could maintain a constant distance from an object. A function was written to move the robot forward or backward depending on the difference between the measured distance and the setpoint.
-
-The PID output ranged from 0 to 255, so the map() function was used to convert the output into motor speed values between −255 and 255. If the robot was too close to the object, the motors moved backward, and if the robot was too far away, the motors moved forward. The tuning parameters Kp, Ki, and Kd were adjusted until the robot could maintain the desired distance with minimal oscillation.
-
----
-
-## Modified Code with Motor Control
+The PID output value was used to control the speed and direction of the motors. The output was mapped to a range between −255 and 255 so the robot could move forward or backward depending on the measured distance. This allowed the robot to automatically maintain the desired distance from the object.
 
 ```cpp
 // INSERT FINAL PID MOTOR CONTROL CODE
 
-// ______________________________________________
 // ______________________________________________
 // ______________________________________________
 // ______________________________________________
@@ -116,20 +131,13 @@ ____________________________________
 
 ---
 
-# Part 3 – Wall Follower (Optional)
+## Part 3 – Wall Follower Code (Optional)
 
-In this section, the PID controller was modified so that the robot could maintain a constant distance from a wall while moving forward. Instead of running both motors at the same speed, the left and right motors were controlled independently. The PID output was used to increase the speed of one motor and decrease the speed of the other motor so that the robot would correct its position relative to the wall.
-
-The ultrasonic sensor was mounted on the side of the robot so that it could measure the distance to the wall. The PID gains were tuned while the robot was on the bench, and then the robot was tested while moving to verify that it could follow the wall while maintaining a constant distance.
-
----
-
-## Wall Follower Code
+The code was further modified so that the left and right motors could run at different speeds. The PID output was used to increase the speed of one motor and decrease the speed of the other so that the robot could maintain a constant distance from the wall while moving.
 
 ```cpp
-// INSERT WALL FOLLOWER CODE HERE (IF USED)
+// INSERT WALL FOLLOWER CODE HERE
 
-// ______________________________________________
 // ______________________________________________
 // ______________________________________________
 // ______________________________________________
@@ -143,45 +151,23 @@ The ultrasonic sensor was mounted on the side of the robot so that it could meas
 
 ---
 
-# Results
-
-## PID Controller Testing
-
-The PID controller was tested by placing an object in front of the robot and adjusting the setpoint distance. The robot moved forward or backward automatically to maintain the desired distance. Different values of Kp, Ki, and Kd were tested to improve stability.
-
-When the proportional gain was too high, the robot oscillated around the setpoint. When the gain was too low, the robot responded slowly. Adding integral and derivative terms helped reduce steady-state error and overshoot.
-
-Final tuning values:
-
-Setpoint = **__________**
-
-Kp = **__________**
-
-Ki = **__________**
-
-Kd = **__________**
-
-The final controller was able to maintain the desired distance with minimal oscillation.
-
----
-
 # Discussion
 
 ### Question 1: What effect does Kp have on the system?
 
-The proportional gain affects how strongly the system reacts to the error between the measured distance and the setpoint. Increasing Kp makes the robot respond faster, but if it is too large the robot will oscillate around the desired distance. If Kp is too small, the robot responds slowly and may not reach the setpoint.
+The proportional gain affects how strongly the system reacts to the error between the measured distance and the setpoint. Increasing Kp makes the robot respond faster, but if it is too large the robot will oscillate around the desired distance. If Kp is too small, the robot responds slowly.
 
 ---
 
 ### Question 2: What effect does Ki have on the system?
 
-The integral gain helps remove steady-state error by accumulating the error over time. This allows the robot to reach the exact setpoint distance. However, if Ki is too large, the system can become unstable and overshoot the setpoint.
+The integral gain removes steady-state error by accumulating the error over time. This allows the robot to reach the exact setpoint distance. If Ki is too large, the system may become unstable.
 
 ---
 
 ### Question 3: What effect does Kd have on the system?
 
-The derivative gain reduces oscillation by reacting to how fast the error is changing. This helps damp the motion of the robot and makes the response smoother. Too much derivative gain can make the system slow or noisy.
+The derivative gain reduces oscillation by reacting to how quickly the error changes. This makes the system smoother and prevents overshoot. Too much derivative gain can make the system slow.
 
 ---
 
@@ -191,4 +177,4 @@ This laboratory experiment demonstrated how a PID feedback controller can be imp
 
 By tuning the proportional, integral, and derivative gains, the robot was able to automatically move forward or backward to maintain a constant distance from an object. The experiment showed how feedback control improves system stability and accuracy compared to manual control.
 
-This lab reinforced important concepts related to feedback control, PID tuning, sensor measurement, and actuator control. These concepts are widely used in engineering applications such as robotics, automation, and vehicle control systems.
+This lab reinforced concepts related to feedback control, PID tuning, sensor measurement, and actuator control, which are widely used in robotics and automation.
