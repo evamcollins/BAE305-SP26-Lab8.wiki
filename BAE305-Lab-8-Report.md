@@ -40,7 +40,166 @@ A PID instance was created before the setup function using pointers to the measu
 The provided robot code from the previous lab was used as the starting point for this experiment.
 
 ```cpp
-// INSERT ORIGINAL ROBOT CODE HERE
+//*
+  Serial Controlled Robot WITH Obstacle Detection
+  Motors stop automatically if object is closer than 10 cm
+*/
+
+// ---------------- Motor Pins ----------------
+
+// Right Motor (Motor A)
+const int AIN1 = 13;   // Control pin 1 for the right motor (sets direction)
+const int AIN2 = 12;   // Control pin 2 for the right motor (sets direction)
+const int PWMA = 11;   // PWM pin controlling speed of the right motor
+
+// Left Motor (Motor B)
+const int BIN1 = 8;    // Control pin 1 for the left motor (sets direction)
+const int BIN2 = 9;    // Control pin 2 for the left motor (sets direction)
+const int PWMB = 10;   // PWM pin controlling speed of the left motor
+
+// ---------------- Ultrasonic Pins ----------------
+const int trigPin = 6; // Pin used to trigger the ultrasonic sensor pulse
+const int echoPin = 7; // Pin used to receive the echo signal from the sensor
+
+// ---------------- Speed Levels ----------------
+const int slowSpeed   = 80;   // PWM value representing slow motor speed
+const int mediumSpeed = 150;  // PWM value representing medium motor speed
+const int fastSpeed   = 255;  // PWM value representing maximum motor speed
+
+String direction;   // Variable to store direction command received from serial
+String speedLevel;  // Variable to store speed level command received from serial
+
+float duration, distance; // Variables used to store echo time and calculated distance
+
+void setup()
+{
+  // Motor pins
+  pinMode(AIN1, OUTPUT); // Set right motor direction pin 1 as an output
+  pinMode(AIN2, OUTPUT); // Set right motor direction pin 2 as an output
+  pinMode(PWMA, OUTPUT); // Set right motor PWM speed pin as an output
+  pinMode(BIN1, OUTPUT); // Set left motor direction pin 1 as an output
+  pinMode(BIN2, OUTPUT); // Set left motor direction pin 2 as an output
+  pinMode(PWMB, OUTPUT); // Set left motor PWM speed pin as an output
+
+  // Ultrasonic pins
+  pinMode(trigPin, OUTPUT); // Set trigger pin of ultrasonic sensor as output
+  pinMode(echoPin, INPUT);  // Set echo pin of ultrasonic sensor as input
+
+  Serial.begin(9600); // Start serial communication with the computer at 9600 baud
+
+  Serial.println("Robot Ready"); // Print startup message to serial monitor
+  Serial.println("Stops automatically if object < 10 cm"); // Inform user of safety feature
+}
+
+void loop()
+{
+  digitalWrite(trigPin, LOW);        // Ensure trigger pin starts LOW
+  delayMicroseconds(2);              // Short delay for sensor stabilization
+  digitalWrite(trigPin, HIGH);       // Send ultrasonic pulse by setting trigger HIGH
+  delayMicroseconds(10);             // Keep trigger HIGH for 10 microseconds
+  digitalWrite(trigPin, LOW);        // Set trigger LOW to finish pulse
+
+  duration = pulseIn(echoPin, HIGH); // Measure how long the echo pin stays HIGH
+  distance = (duration*.0343)/2;     // Convert time measurement into distance in centimeters
+  Serial.print("Distance: ");        // Print label for distance reading
+  Serial.println(distance);          // Print calculated distance value
+  delay(100);                        // Short delay before next reading
+
+  // ----------- Safety Stop -----------
+if (duration, distance > 0 && duration, distance < 10) // Check if detected distance is between 0 and 10 cm
+  {
+    stopMotors(); // Stop both motors immediately
+    Serial.println("Obstacle detected! Motors stopped."); // Print warning message
+    delay(100); // Small delay after stopping
+    return;   // Skip rest of the loop and restart loop cycle
+  }
+
+  // ----------- Serial Motor Control -----------
+if (Serial.available() > 0) // Check if a serial command has been received
+  {
+    direction = Serial.readStringUntil(' '); // Read direction command until space character
+    speedLevel = Serial.readStringUntil('\n'); // Read speed command until newline character
+
+    int motorSpeed = 0; // Variable to store final PWM motor speed value
+
+    if (speedLevel == "s") motorSpeed = slowSpeed;   // If speed command is "s", use slow speed
+    else if (speedLevel == "m") motorSpeed = mediumSpeed; // If speed command is "m", use medium speed
+    else if (speedLevel == "f") motorSpeed = fastSpeed;   // If speed command is "f", use fast speed
+
+    if (direction == "f") // If direction command is forward
+    {
+      rightMotor(motorSpeed); // Run right motor forward
+      leftMotor(motorSpeed);  // Run left motor forward
+    }
+    else if (direction == "b") // If direction command is backward
+    {
+      rightMotor(-motorSpeed); // Run right motor backward
+      leftMotor(-motorSpeed);  // Run left motor backward
+    }
+    else if (direction == "r") // If direction command is turn right
+    {
+      rightMotor(-motorSpeed); // Run right motor backward
+      leftMotor(motorSpeed);   // Run left motor forward
+    }
+    else if (direction == "l") // If direction command is turn left
+    {
+      rightMotor(motorSpeed);  // Run right motor forward
+      leftMotor(-motorSpeed);  // Run left motor backward
+    }
+  }
+
+delay(100); // Delay before restarting loop
+}
+
+// ---------------- Motor Functions ----------------
+
+void rightMotor(int motorSpeed) // Function controlling right motor behavior
+{
+  if (motorSpeed > 0) // If speed value is positive (forward motion)
+  {
+    digitalWrite(AIN1, HIGH); // Set motor direction forward
+    digitalWrite(AIN2, LOW);  // Set motor direction forward
+  }
+  else if (motorSpeed < 0) // If speed value is negative (reverse motion)
+  {
+    digitalWrite(AIN1, LOW);  // Set motor direction reverse
+    digitalWrite(AIN2, HIGH); // Set motor direction reverse
+  }
+  else // If speed value is zero
+  {
+    digitalWrite(AIN1, LOW); // Disable motor direction pins
+    digitalWrite(AIN2, LOW); // Stop the motor
+  }
+
+  analogWrite(PWMA, abs(motorSpeed)); // Set motor speed using PWM (absolute value)
+}
+
+void leftMotor(int motorSpeed) // Function controlling left motor behavior
+{
+  if (motorSpeed > 0) // If speed value is positive (forward motion)
+  {
+    digitalWrite(BIN1, HIGH); // Set motor direction forward
+    digitalWrite(BIN2, LOW);  // Set motor direction forward
+  }
+  else if (motorSpeed < 0) // If speed value is negative (reverse motion)
+  {
+    digitalWrite(BIN1, LOW);  // Set motor direction reverse
+    digitalWrite(BIN2, HIGH); // Set motor direction reverse
+  }
+  else // If speed value is zero
+  {
+    digitalWrite(BIN1, LOW); // Disable motor direction pins
+    digitalWrite(BIN2, LOW); // Stop the motor
+  }
+
+  analogWrite(PWMB, abs(motorSpeed)); // Set motor speed using PWM (absolute value)
+}
+
+void stopMotors() // Function used to immediately stop both motors
+{
+  rightMotor(0); // Stop the right motor
+  leftMotor(0);  // Stop the left motor
+}
 
 ```
 
