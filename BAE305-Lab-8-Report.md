@@ -214,14 +214,6 @@ The proportional, integral, and derivative gains were adjusted during testing un
 
 ---
 
-# Part 3 – Wall Follower (Optional)
-
-In this section, the PID controller was modified so that the robot could maintain a constant distance from a wall while moving forward. The left and right motors were controlled independently so that the robot could correct its position while driving.
-
-The ultrasonic sensor was mounted on the side of the robot and the PID output was used to change the speed of each motor. The controller was tuned while the robot was on the bench and then tested while moving to verify that it could follow the wall.
-
----
-
 # Results
 
 ## Part 1 – PID Code Modifications
@@ -481,27 +473,6 @@ ____________________________________
 ____________________________________
 ____________________________________
 ```
-
----
-
-## Part 3 – Wall Follower Code (Optional)
-
-The code was further modified so that the left and right motors could run at different speeds. The PID output was used to increase the speed of one motor and decrease the speed of the other so that the robot could maintain a constant distance from the wall while moving.
-
-```cpp
-// INSERT WALL FOLLOWER CODE HERE
-
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-```
-
 ---
 
 # Discussion
