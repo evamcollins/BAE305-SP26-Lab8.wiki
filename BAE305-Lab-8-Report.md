@@ -432,23 +432,236 @@ void stopMotors() // Stop both motors
 The PID output value was used to control the speed and direction of the motors. The output was mapped to a range between −255 and 255 so the robot could move forward or backward depending on the measured distance. This allowed the robot to automatically maintain the desired distance from the object.
 
 ```cpp
-// INSERT FINAL PID MOTOR CONTROL CODE
+/*
 
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
-// ______________________________________________
+/*
+
+  Serial Controlled Robot WITH Obstacle Detection
+  Motors stop automatically if object is closer than 10 cm
+
+*/
+
+#include <PID_v2.h>   // Include PID control library
+
+// ---------------- PID Controls --------------
+
+double setpoint = 20;     // Desired distance from object (target = 20 cm)
+double measurement = 0;   // Actual measured distance from ultrasonic sensor
+double output = 0;        // PID output (used to control motor speed)
+
+double Kp = 15;   // Proportional gain (controls response strength)
+double Ki = 1;    // Integral gain (eliminates steady-state error)
+double Kd = 0;    // Derivative gain (reduces overshoot)
+
+PID myPID(&measurement, &output, &setpoint, Kp, Ki, Kd, REVERSE); 
+// Create PID object (REVERSE because output decreases as distance increases)
+
+// ---------------- Motor Pins ----------------
+
+// Right Motor (Motor A)
+const int AIN1 = 13;   // Direction control pin 1
+const int AIN2 = 12;   // Direction control pin 2
+const int PWMA = 11;   // PWM speed control pin
+
+// Left Motor (Motor B)
+const int BIN1 = 8;    // Direction control pin 1
+const int BIN2 = 9;    // Direction control pin 2
+const int PWMB = 10;   // PWM speed control pin
+
+// ---------------- Ultrasonic Pins ----------------
+
+const int trigPin = 6;   // Trigger pin for ultrasonic sensor
+const int echoPin = 7;   // Echo pin for ultrasonic sensor
+
+// ---------------- Speed Levels ----------------
+
+const int slowSpeed   = 80;   // Low motor speed
+const int mediumSpeed = 150;  // Medium motor speed
+const int fastSpeed   = 255;  // Maximum motor speed
+
+String direction;     // Stores direction command from Serial
+String speedLevel;    // Stores speed command from Serial
+
+double motorSpeed;    // Final motor speed after PID
+
+float duration, distance;  // Ultrasonic timing and calculated distance
+
+void setup()
+{
+  // Motor pins set as outputs
+  pinMode(AIN1, OUTPUT);
+  pinMode(AIN2, OUTPUT);
+  pinMode(PWMA, OUTPUT);
+
+  pinMode(BIN1, OUTPUT);
+  pinMode(BIN2, OUTPUT);
+  pinMode(PWMB, OUTPUT);
+
+  // Ultrasonic pins
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  Serial.begin(9600);  // Start serial communication
+
+  myPID.SetTunings(Kp, Ki, Kd);   // Apply PID constants
+  myPID.SetMode(AUTOMATIC);       // Enable PID controller
+}
+
+void loop()
+{
+  // ----------- Ultrasonic Measurement -----------
+
+  digitalWrite(trigPin, LOW);         // Clear trigger
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);        // Send 10 µs pulse
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH);  // Measure echo return time
+
+  distance = (duration * .0343) / 2;  // Convert time to distance (cm)
+
+  delay(100);  // Small delay for stability
+
+  measurement = distance;  // Feed distance into PID
+
+  // ----------- PID Compute ----------- (e)
+
+  myPID.Compute();   // Calculate PID output
+
+  // ----------- Print Values ----------- (f)
+
+  Serial.print("Setpoint: ");
+  Serial.print(setpoint);
+
+  Serial.print(" | Measurement: ");
+  Serial.print(measurement);
+
+  Serial.print(" | Output: ");
+  Serial.println(output);
+
+  // ----------- Motor Control Using PID -----------
+
+  motorSpeed = output;   // Assign PID output to motor speed
+
+  moveWithPID();         // Apply movement
+
+  // ----------- Safety Stop -----------
+
+  if (duration, distance > 0 && duration, distance < 10)
+  {
+    // stopMotors();   // (currently commented out)
+    Serial.println("Obstacle detected! Motors stopped.");
+    delay(100);
+    return;   // Skip rest of loop if obstacle detected
+  }
+
+  // ----------- Serial Motor Control -----------
+
+  if (Serial.available() > 0)
+  {
+    direction = Serial.readStringUntil(' ');   // Read direction input
+    speedLevel = Serial.readStringUntil('\n'); // Read speed input
+
+    int motorSpeed = 0;  // Local motor speed variable
+
+    // Assign speed based on input
+    if (speedLevel == "s") motorSpeed = slowSpeed;
+    else if (speedLevel == "m") motorSpeed = mediumSpeed;
+    else if (speedLevel == "f") motorSpeed = fastSpeed;
+
+    // Direction control logic
+    if (direction == "f")   // Forward
+    {
+      rightMotor(motorSpeed);
+      leftMotor(motorSpeed);
+    }
+    else if (direction == "b")  // Backward
+    {
+      rightMotor(-motorSpeed);
+      leftMotor(-motorSpeed);
+    }
+    else if (direction == "r")  // Turn right
+    {
+      rightMotor(-motorSpeed);
+      leftMotor(motorSpeed);
+    }
+    else if (direction == "l")  // Turn left
+    {
+      rightMotor(motorSpeed);
+      leftMotor(-motorSpeed);
+    }
+  }
+  delay(100);  // Loop delay
+}
+
+// ---------------- PID Movement ------------------
+
+void moveWithPID()
+{
+  // Map PID output (0–255) → motor speed range (-255 to 255)
+  motorSpeed = map(output, 0, 255, -255, 255);
+
+  // Previously intended logic (commented out):
+  // if (setpoint < measurement)
+  // {
+  //   rightMotor(motorSpeed);
+  //   leftMotor(motorSpeed);
+  // }
+  // else
+
+  // Current behavior: always drive using PID output
+  rightMotor(motorSpeed);
+  leftMotor(motorSpeed);
+}
+
+// ---------------- Motor Functions ----------------
+
+void rightMotor(int motorSpeed)
+{
+  if (motorSpeed > 0)  // Forward
+  {
+    digitalWrite(AIN1, HIGH);
+    digitalWrite(AIN2, LOW);
+  }
+  else if (motorSpeed < 0)  // Reverse
+  {
+    digitalWrite(AIN1, LOW);
+    digitalWrite(AIN2, HIGH);
+  }
+  else  // Stop
+  {
+    digitalWrite(AIN1, LOW);
+    digitalWrite(AIN2, LOW);
+  }
+  analogWrite(PWMA, abs(motorSpeed));  // Set speed using PWM
+}
+void leftMotor(int motorSpeed)
+{
+  if (motorSpeed > 0)  // Forward
+  {
+    digitalWrite(BIN1, HIGH);
+    digitalWrite(BIN2, LOW);
+  }
+  else if (motorSpeed < 0)  // Reverse
+  {
+    digitalWrite(BIN1, LOW);
+    digitalWrite(BIN2, HIGH);
+  }
+  else  // Stop
+  {
+    digitalWrite(BIN1, LOW);
+    digitalWrite(BIN2, LOW);
+  }
+  analogWrite(PWMB, abs(motorSpeed));  // Set speed using PWM
+}
+void stopMotors()
+{
+  rightMotor(0);  // Stop right motor
+  leftMotor(0);   // Stop left motor
+}
+ 
 ```
-
 ---
 
 ## PID Tuning Values
