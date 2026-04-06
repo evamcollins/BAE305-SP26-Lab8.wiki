@@ -666,23 +666,17 @@ void stopMotors()
 
 ## PID Tuning Values
 
-Setpoint (cm):  
-**20**
+Setpoint (cm):  20
 
-Kp:  
-**15**
+Kp:  15
 
-Ki:  
-**1**
+Ki:  1
 
-Kd:  
-**0**
+Kd:  0
 
-Notes during tuning:
+**Notes during tuning:**
 
-```
 When tuning, we came into some issues with the Sparkfun Inventor’s kit. The motors didn’t always work like they should have so it took longer than expected to find our Kp, Ki, and Kd values. Eventually we settled on the above values due to time constraints. It wasn’t perfect but it worked well enough and gave us a solid understanding of PID controls.
-```
 ---
 
 # Discussion
